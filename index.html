@@ -1445,6 +1445,13 @@
     </style>
     <!-- Meta Pixel Code -->
     <script>
+      (() => {
+        const key = 'gold_marketing_consent_v1';
+        let started = false;
+        function startPixel() {
+          if (started) return;
+          started = true;
+
       !function(f,b,e,v,n,t,s)
       {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
       n.callMethod.apply(n,arguments):n.queue.push(arguments)};
@@ -1455,12 +1462,34 @@
       'https://connect.facebook.net/en_US/fbevents.js');
       fbq('init', '1169841639124209');
       fbq('track', 'PageView');
+    
+        }
+        function readChoice() {
+          try { return localStorage.getItem(key); } catch (_) { return null; }
+        }
+        document.addEventListener('DOMContentLoaded', () => {
+          const banner = document.getElementById('gold-cookie-choice');
+          const settings = document.getElementById('gold-cookie-settings');
+          function choose(value) {
+            try { localStorage.setItem(key, value); } catch (_) {}
+            banner.hidden = true;
+            if (value === 'accepted') {
+              if (started) window.fbq('consent', 'grant');
+              else startPixel();
+            } else if (started) window.fbq('consent', 'revoke');
+          }
+          document.getElementById('gold-cookie-accept').addEventListener('click', () => choose('accepted'));
+          document.getElementById('gold-cookie-reject').addEventListener('click', () => choose('rejected'));
+          settings.addEventListener('click', () => { banner.hidden = false; });
+          const choice = readChoice();
+          if (choice === 'accepted') startPixel();
+          else if (choice !== 'rejected') banner.hidden = false;
+        });
+      })();
     </script>
     <!-- End Meta Pixel Code -->
   </head>
   <body>
-    <noscript><img height="1" width="1" style="display:none" alt=""
-      src="https://www.facebook.com/tr?id=1169841639124209&amp;ev=PageView&amp;noscript=1"></noscript>
     <a class="skip-link" href="#conteudo">Ir para o conteúdo</a>
     <svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute;overflow:hidden">
       <defs>
@@ -1998,5 +2027,14 @@
         else el.classList.add('revealed');
       });
     </script>
+    <section id="gold-cookie-choice" hidden aria-label="Preferências de cookies" style="position:fixed;bottom:16px;left:16px;right:16px;max-width:480px;z-index:10000;background:#fff;color:#1a1a1a;padding:16px;border-radius:12px;box-shadow:0 4px 24px #0004;font:14px/1.5 system-ui,sans-serif">
+      <strong>Preferências de privacidade</strong>
+      <p style="margin:8px 0 12px">Com sua autorização, usamos o Pixel da Meta para medir anúncios e visitas. Você pode recusar ou mudar sua escolha a qualquer momento.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="gold-cookie-reject" style="padding:10px 14px;border:1px solid #555;border-radius:6px;background:#fff;color:#111;cursor:pointer">Recusar</button>
+        <button type="button" id="gold-cookie-accept" style="padding:10px 14px;border:1px solid #555;border-radius:6px;background:#f5c400;color:#111;cursor:pointer">Aceitar</button>
+      </div>
+    </section>
+    <button type="button" id="gold-cookie-settings" style="display:block;margin:12px auto;padding:8px 12px;border:1px solid #777;border-radius:6px;background:#222;color:#fff;cursor:pointer">Preferências de cookies</button>
   </body>
 </html>
